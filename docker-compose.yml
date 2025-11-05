@@ -1,0 +1,49 @@
+# docker-compose.yml
+
+version: '3.8'
+
+services:
+  # 1. MongoDB Database
+  mongo:
+    image: mongo:latest
+    container_name: slotswapper_mongo
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongo_data:/data/db 
+    restart: always
+
+  # 2. Backend API Service (Node/Express)
+  backend:
+    build:
+      context: ./backend 
+      dockerfile: Dockerfile
+    container_name: slotswapper_backend
+    ports:
+      - '5000:5000'
+    environment:
+      # CRITICAL: Use 'mongo' service name for the URI
+      MONGO_URI: mongodb://mongo:27017/slotswapper_db 
+      JWT_SECRET: your_highly_confidential_and_exceedingly_complex_jwt_signing_key_987654321
+      NODE_ENV: production
+    depends_on:
+      - mongo
+    restart: always
+
+  # 3. Frontend Service (React/Nginx)
+  frontend:
+    build:
+      context: ./frontend 
+      dockerfile: Dockerfile
+    container_name: slotswapper_frontend
+    ports:
+      - '5173:80' # Maps container port 80 to host port 5173
+    environment:
+      # CRITICAL: Point the client app to the backend service name
+      VITE_API_BASE_URL: /api # Use relative path since Nginx proxies /api to the backend
+    depends_on:
+      - backend
+    restart: always
+
+volumes:
+  mongo_data:

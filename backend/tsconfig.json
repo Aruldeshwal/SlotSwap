@@ -1,0 +1,36 @@
+{
+  "compilerOptions": {
+    // ----------------------------------------------------------------------
+    // 1. PROJECT STRUCTURE & OUTPUT
+    // ----------------------------------------------------------------------
+    "rootDir": "./src",              // Specify the root directory of input files
+    "outDir": "./dist",              // Specify the output directory for compiled files
+    "sourceMap": true,               // Emit source maps for debugging
+    
+    // ----------------------------------------------------------------------
+    // 2. MODULE RESOLUTION & ENVIRONMENT (CRITICAL FIXES)
+    // ----------------------------------------------------------------------
+    "module": "node16",            // Use the standard CommonJS module system for Node.js
+    "target": "es2020",              // Compile to modern ES target for Node (fast and modern syntax)
+    "moduleResolution": "node16",      // Use classic Node module resolution for compatibility
+    "esModuleInterop": true,         // Allows default imports from modules with no default export (e.g., Express)
+    "forceConsistentCasingInFileNames": true, // Ensure consistent file names
+
+    // ----------------------------------------------------------------------
+    // 3. STRICTNESS & TYPE CHECKING (Retained High Standards)
+    // ----------------------------------------------------------------------
+    "strict": true,                  // Enable all strict type-checking options
+    "noUncheckedIndexedAccess": false, // Recommended to keep off in Mongoose context for flexibility
+    "exactOptionalPropertyTypes": false, // Generally safe to keep off unless strictly necessary
+    "skipLibCheck": true,            // Skip type checking of declaration files (faster compilation)
+
+    // ----------------------------------------------------------------------
+    // 4. OTHER CONFIGURATION
+    // ----------------------------------------------------------------------
+    // Remove isolatedModules and verbatimModuleSyntax as they conflict with commonjs/ts-node setup
+    // Remove moduleDetection and jsx as they are not typically needed for a pure backend API.
+    "types": ["node"],               // Explicitly include Node types
+  },
+  "include": ["src/**/*"],           // Specify files to include in compilation
+  "exclude": ["node_modules", "dist"] // Files to exclude
+}
