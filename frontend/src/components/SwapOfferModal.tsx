@@ -73,33 +73,35 @@ const SwapOfferModal: React.FC<SwapOfferModalProps> = ({ desiredSlot, onClose })
 
   return (
     <>
-      <div className="fixed inset-0 bg-sky-950/35 flex justify-center items-center z-50 p-4 backdrop-blur-sm">
+      <div className="fixed inset-0 bg-sky-950/35 flex justify-center items-end sm:items-center z-50 p-3 sm:p-4 backdrop-blur-sm">
         <div
-          className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden border border-orange-200"
+          className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-orange-200"
           role="dialog"
           aria-modal="true"
         >
           <div className="h-2 bg-gradient-to-r from-orange-500 via-amber-400 to-teal-500" />
-          <div className="p-6">
-            <h3 className="text-2xl font-extrabold text-slate-900 mb-5 flex items-center">
-              <span className="p-2 rounded-xl bg-orange-100 text-orange-600 mr-3">
-                <ArrowPathIcon className="h-6 w-6" />
+          <div className="p-5 sm:p-6">
+            <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900 mb-5 flex items-center">
+              <span className="p-2 rounded-xl bg-orange-100 text-orange-600 mr-3 shrink-0">
+                <ArrowPathIcon className="h-5 w-5 sm:h-6 sm:w-6" />
               </span>
               Initiate Slot Swap
             </h3>
 
             <form onSubmit={handleSubmit} className="space-y-5">
-              <div className="bg-gradient-to-r from-sky-50 to-cyan-50 p-4 rounded-xl border border-sky-200">
+              <div className="bg-gradient-to-r from-sky-50 to-cyan-50 p-4 rounded-xl border border-sky-200 min-w-0">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-sky-700 mb-1">
                   Slot You Want
                 </h4>
-                <p className="font-bold text-slate-900 text-lg">{desiredSlot.title}</p>
-                <p className="text-sm text-slate-600 mt-1">
-                  {formatDate(desiredSlot.startTime)} — {formatDate(desiredSlot.endTime)}
-                  <span className="ml-2 inline-block px-2 py-0.5 rounded-full bg-white text-sky-700 font-semibold border border-sky-200 text-xs">
+                <p className="font-bold text-slate-900 text-base sm:text-lg truncate">{desiredSlot.title}</p>
+                <div className="text-sm text-slate-600 mt-1 flex flex-wrap items-center gap-2">
+                  <span>
+                    {formatDate(desiredSlot.startTime)} — {formatDate(desiredSlot.endTime)}
+                  </span>
+                  <span className="inline-block px-2 py-0.5 rounded-full bg-white text-sky-700 font-semibold border border-sky-200 text-xs">
                     From {ownerName}
                   </span>
-                </p>
+                </div>
               </div>
 
               <div>
@@ -125,13 +127,13 @@ const SwapOfferModal: React.FC<SwapOfferModalProps> = ({ desiredSlot, onClose })
               </div>
 
               {selectedOfferSlot && (
-                <div className="bg-emerald-50 p-4 rounded-xl border border-emerald-200 flex items-center justify-between gap-4">
-                  <div>
+                <div className="bg-emerald-50 p-4 rounded-xl border border-emerald-200 flex items-center justify-between gap-3 min-w-0">
+                  <div className="min-w-0">
                     <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1">
                       Your Offered Slot
                     </h4>
-                    <p className="font-bold text-slate-900">{selectedOfferSlot.title}</p>
-                    <p className="text-sm text-slate-600">
+                    <p className="font-bold text-slate-900 truncate">{selectedOfferSlot.title}</p>
+                    <p className="text-xs sm:text-sm text-slate-600">
                       {formatDate(selectedOfferSlot.startTime)} — {formatDate(selectedOfferSlot.endTime)}
                     </p>
                   </div>
@@ -139,11 +141,11 @@ const SwapOfferModal: React.FC<SwapOfferModalProps> = ({ desiredSlot, onClose })
                 </div>
               )}
 
-              <div className="flex justify-end space-x-3 pt-2">
+              <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 pt-2">
                 <StyledButton
                   onClick={() => onClose()}
                   type="button"
-                  className="bg-slate-100 text-slate-700 hover:bg-slate-200 shadow-none"
+                  className="w-full sm:w-auto bg-slate-100 text-slate-700 hover:bg-slate-200 shadow-none"
                   disabled={loading}
                 >
                   Cancel
@@ -151,7 +153,7 @@ const SwapOfferModal: React.FC<SwapOfferModalProps> = ({ desiredSlot, onClose })
                 <StyledButton
                   type="submit"
                   disabled={loading || !selectedOfferSlotId}
-                  className="bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white"
+                  className="w-full sm:w-auto bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white"
                 >
                   {loading ? <LoadingSpinner /> : 'Send Swap Offer'}
                 </StyledButton>

@@ -72,7 +72,7 @@ const RequestCard: React.FC<RequestCardProps> = ({ request, isIncoming }) => {
   return (
     <>
       <div
-        className={`bg-white rounded-2xl shadow-md hover:shadow-lg transition-all duration-200 overflow-hidden border ${
+        className={`bg-white rounded-2xl shadow-md hover:shadow-lg transition-all duration-200 overflow-hidden border min-w-0 ${
           isIncoming ? 'border-orange-200' : 'border-sky-200'
         }`}
       >
@@ -83,17 +83,17 @@ const RequestCard: React.FC<RequestCardProps> = ({ request, isIncoming }) => {
               : 'bg-gradient-to-r from-sky-500 to-teal-500'
           }`}
         />
-        <div className="p-5">
-          <div className="flex justify-between items-center mb-3 pb-3 border-b border-slate-100">
-            <div className="flex items-center gap-2">
+        <div className="p-4 sm:p-5">
+          <div className="flex justify-between items-center gap-2 mb-3 pb-3 border-b border-slate-100">
+            <div className="flex items-center gap-2 min-w-0">
               <span
-                className={`p-1.5 rounded-lg ${
+                className={`p-1.5 rounded-lg shrink-0 ${
                   isIncoming ? 'bg-orange-100 text-orange-600' : 'bg-sky-100 text-sky-600'
                 }`}
               >
                 <ArrowsRightLeftIcon className="h-4 w-4" />
               </span>
-              <h3 className="text-lg font-bold text-slate-900">
+              <h3 className="text-base sm:text-lg font-bold text-slate-900 truncate">
                 {isIncoming ? 'Incoming Offer' : 'Outgoing Request'}
               </h3>
             </div>
@@ -113,7 +113,7 @@ const RequestCard: React.FC<RequestCardProps> = ({ request, isIncoming }) => {
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-            <div className="bg-sky-50/80 p-3.5 rounded-xl border border-sky-200">
+            <div className="bg-sky-50/80 p-3.5 rounded-xl border border-sky-200 min-w-0">
               <p className="text-xs font-bold uppercase tracking-wider text-sky-700 mb-1">Your Slot</p>
               <p className="truncate font-bold text-slate-900">
                 {primarySlot ? primarySlot.title : 'Slot deleted'}
@@ -122,7 +122,7 @@ const RequestCard: React.FC<RequestCardProps> = ({ request, isIncoming }) => {
                 {primarySlot ? formatDate(primarySlot.startTime) : 'Unavailable'}
               </p>
             </div>
-            <div className="bg-amber-50/80 p-3.5 rounded-xl border border-amber-200">
+            <div className="bg-amber-50/80 p-3.5 rounded-xl border border-amber-200 min-w-0">
               <p className="text-xs font-bold uppercase tracking-wider text-orange-700 mb-1">
                 Their Slot
               </p>
@@ -136,26 +136,26 @@ const RequestCard: React.FC<RequestCardProps> = ({ request, isIncoming }) => {
           </div>
 
           {isIncoming && request.status === 'PENDING' && (
-            <div className="mt-4 pt-4 border-t border-slate-100 flex justify-end space-x-2">
+            <div className="mt-4 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:justify-end gap-2">
               <StyledButton
                 onClick={() => handleResponse(true)}
-                className="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white text-sm py-1.5 px-3.5 flex items-center"
+                className="w-full sm:w-auto justify-center bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white text-sm py-2 px-4 flex items-center"
                 disabled={loading}
               >
                 {loading ? (
                   <LoadingSpinner />
                 ) : (
                   <>
-                    <CheckIcon className="h-4 w-4 mr-1" /> Accept Swap
+                    <CheckIcon className="h-4 w-4 mr-1.5" /> Accept Swap
                   </>
                 )}
               </StyledButton>
               <StyledButton
                 onClick={() => handleResponse(false)}
-                className="bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 text-white text-sm py-1.5 px-3.5 flex items-center"
+                className="w-full sm:w-auto justify-center bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 text-white text-sm py-2 px-4 flex items-center"
                 disabled={loading}
               >
-                <XMarkIcon className="h-4 w-4 mr-1" /> Reject
+                <XMarkIcon className="h-4 w-4 mr-1.5" /> Reject
               </StyledButton>
             </div>
           )}
@@ -164,14 +164,14 @@ const RequestCard: React.FC<RequestCardProps> = ({ request, isIncoming }) => {
             <div className="mt-4 pt-4 border-t border-slate-100 flex justify-end">
               <StyledButton
                 onClick={handleCancel}
-                className="bg-orange-50 hover:bg-rose-500 text-orange-700 hover:text-white border border-orange-200 hover:border-rose-500 text-sm py-1.5 px-3.5 flex items-center shadow-none"
+                className="w-full sm:w-auto justify-center bg-orange-50 hover:bg-rose-500 text-orange-700 hover:text-white border border-orange-200 hover:border-rose-500 text-sm py-2 px-4 flex items-center shadow-none"
                 disabled={loading}
               >
                 {loading ? (
                   <LoadingSpinner />
                 ) : (
                   <>
-                    <XMarkIcon className="h-4 w-4 mr-1" /> Cancel Request
+                    <XMarkIcon className="h-4 w-4 mr-1.5" /> Cancel Request
                   </>
                 )}
               </StyledButton>

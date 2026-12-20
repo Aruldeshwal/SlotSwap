@@ -66,16 +66,16 @@ const EventForm: React.FC<EventFormProps> = ({ initialEvent, onClose }) => {
 
   return (
     <>
-      <div className="fixed inset-0 bg-sky-950/35 flex justify-center items-center z-50 p-4 backdrop-blur-sm">
+      <div className="fixed inset-0 bg-sky-950/35 flex justify-center items-end sm:items-center z-50 p-3 sm:p-4 backdrop-blur-sm">
         <div
-          className="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-sky-200"
+          className="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto border border-sky-200"
           role="dialog"
           aria-modal="true"
         >
           <div className="h-2 bg-gradient-to-r from-teal-500 via-sky-500 to-amber-400" />
-          <div className="p-6">
-            <h3 className="text-xl font-extrabold text-slate-900 mb-5 flex items-center">
-              <span className="p-2 rounded-xl bg-teal-100 text-teal-600 mr-3">
+          <div className="p-5 sm:p-6">
+            <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 mb-5 flex items-center">
+              <span className="p-2 rounded-xl bg-teal-100 text-teal-600 mr-3 shrink-0">
                 <CalendarDaysIcon className="h-5 w-5" />
               </span>
               {initialEvent ? 'Edit Calendar Slot' : 'Create New Calendar Slot'}
@@ -92,7 +92,7 @@ const EventForm: React.FC<EventFormProps> = ({ initialEvent, onClose }) => {
                   placeholder="e.g., Morning Shift or Design Review"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="block w-full px-3.5 py-2.5 bg-sky-50/60 border border-sky-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                  className="block w-full px-3.5 py-2.5 text-base bg-sky-50/60 border border-sky-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
                 />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -106,7 +106,7 @@ const EventForm: React.FC<EventFormProps> = ({ initialEvent, onClose }) => {
                     required
                     value={startTime}
                     onChange={(e) => setStartTime(e.target.value)}
-                    className="block w-full px-3.5 py-2.5 bg-sky-50/60 border border-sky-200 rounded-xl text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                    className="block w-full px-3.5 py-2.5 text-base bg-sky-50/60 border border-sky-200 rounded-xl text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
                   />
                 </div>
                 <div>
@@ -119,16 +119,16 @@ const EventForm: React.FC<EventFormProps> = ({ initialEvent, onClose }) => {
                     required
                     value={endTime}
                     onChange={(e) => setEndTime(e.target.value)}
-                    className="block w-full px-3.5 py-2.5 bg-sky-50/60 border border-sky-200 rounded-xl text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                    className="block w-full px-3.5 py-2.5 text-base bg-sky-50/60 border border-sky-200 rounded-xl text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
                   />
                 </div>
               </div>
 
-              <div className="flex justify-end space-x-3 pt-3">
+              <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 pt-3">
                 <StyledButton
                   onClick={onClose}
                   type="button"
-                  className="bg-slate-100 text-slate-700 hover:bg-slate-200 shadow-none"
+                  className="w-full sm:w-auto bg-slate-100 text-slate-700 hover:bg-slate-200 shadow-none"
                   disabled={formLoading}
                 >
                   Cancel
@@ -136,7 +136,7 @@ const EventForm: React.FC<EventFormProps> = ({ initialEvent, onClose }) => {
                 <StyledButton
                   type="submit"
                   disabled={formLoading}
-                  className="bg-gradient-to-r from-teal-500 to-sky-600 hover:from-teal-600 hover:to-sky-700 text-white"
+                  className="w-full sm:w-auto bg-gradient-to-r from-teal-500 to-sky-600 hover:from-teal-600 hover:to-sky-700 text-white"
                 >
                   {formLoading ? <LoadingSpinner /> : initialEvent ? 'Save Changes' : 'Create Slot'}
                 </StyledButton>

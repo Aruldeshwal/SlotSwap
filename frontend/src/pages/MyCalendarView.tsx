@@ -114,10 +114,10 @@ const MyCalendarView: React.FC = () => {
   const pendingCount = events.filter((e) => e.status === 'SWAP_PENDING').length;
 
   return (
-    <div className="p-4 sm:p-8">
-      <div className="bg-white/90 backdrop-blur-sm rounded-3xl p-6 mb-8 border border-sky-200 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          <h2 className="text-3xl font-extrabold text-slate-900">Your Personal Calendar</h2>
+    <div className="p-4 sm:p-6 lg:p-8">
+      <div className="bg-white/90 backdrop-blur-sm rounded-3xl p-4 sm:p-6 mb-6 sm:mb-8 border border-sky-200 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div className="min-w-0">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">Your Personal Calendar</h2>
           <p className="text-sm text-slate-600 mt-1">
             Mark busy slots as <span className="font-bold text-emerald-600">Swappable</span> to trade them in the marketplace.
           </p>
@@ -135,7 +135,7 @@ const MyCalendarView: React.FC = () => {
         </div>
         <StyledButton
           onClick={() => setModal('create')}
-          className="bg-gradient-to-r from-teal-500 to-sky-500 hover:from-teal-600 hover:to-sky-600 text-white flex items-center justify-center px-5 py-3 self-start md:self-auto"
+          className="w-full md:w-auto bg-gradient-to-r from-teal-500 to-sky-500 hover:from-teal-600 hover:to-sky-600 text-white flex items-center justify-center px-5 py-3"
         >
           <PlusIcon className="h-5 w-5 mr-2" />
           New Slot
@@ -143,7 +143,7 @@ const MyCalendarView: React.FC = () => {
       </div>
 
       {sortedEvents.length === 0 && !loading ? (
-        <div className="text-center p-12 bg-white/90 border-2 border-dashed border-sky-300 rounded-3xl mt-4">
+        <div className="text-center p-8 sm:p-12 bg-white/90 border-2 border-dashed border-sky-300 rounded-3xl mt-4">
           <div className="h-14 w-14 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center mx-auto mb-4">
             <CalendarIcon className="h-8 w-8" />
           </div>
@@ -151,7 +151,7 @@ const MyCalendarView: React.FC = () => {
           <p className="text-slate-500 text-sm mt-1">Create your first time slot to start swapping with teammates.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           {sortedEvents.map((event) => {
             const topBarClass =
               event.status === 'SWAPPABLE'
@@ -170,18 +170,20 @@ const MyCalendarView: React.FC = () => {
             return (
               <div
                 key={event._id}
-                className={`bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-200 overflow-hidden border ${borderClass} flex flex-col justify-between`}
+                className={`bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-200 overflow-hidden border ${borderClass} flex flex-col justify-between min-w-0`}
               >
-                <div>
+                <div className="min-w-0">
                   <div className={`h-2 w-full ${topBarClass}`} />
-                  <div className="p-5">
+                  <div className="p-4 sm:p-5">
                     <div className="flex justify-between items-start gap-2 mb-3">
-                      <h3 className="text-lg font-extrabold text-slate-900 truncate">{event.title}</h3>
+                      <h3 className="text-base sm:text-lg font-extrabold text-slate-900 truncate min-w-0">
+                        {event.title}
+                      </h3>
                       <StatusBadge status={event.status} />
                     </div>
                     <div className="bg-sky-50/80 border border-sky-100 rounded-xl p-3 text-xs font-semibold text-slate-700 flex items-start gap-2">
                       <ClockIcon className="h-4 w-4 text-sky-500 shrink-0 mt-0.5" />
-                      <div>
+                      <div className="min-w-0">
                         <p>{formatDate(event.startTime)}</p>
                         <p className="text-slate-500 mt-0.5">to {formatDate(event.endTime)}</p>
                       </div>
@@ -189,11 +191,11 @@ const MyCalendarView: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="px-5 pb-5 pt-3 border-t border-slate-100 flex flex-wrap gap-2 justify-end">
+                <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-3 border-t border-slate-100 flex flex-wrap gap-2 justify-end">
                   {event.status === 'BUSY' && (
                     <StyledButton
                       onClick={() => handleStatusChange(event, 'SWAPPABLE')}
-                      className="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white text-xs py-1.5 px-3"
+                      className="flex-1 sm:flex-initial justify-center bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white text-xs sm:text-sm py-2 px-3 flex items-center"
                       disabled={loading}
                     >
                       Make Swappable
@@ -202,18 +204,18 @@ const MyCalendarView: React.FC = () => {
                   {event.status === 'SWAPPABLE' && (
                     <StyledButton
                       onClick={() => handleStatusChange(event, 'BUSY')}
-                      className="bg-gradient-to-r from-sky-500 to-cyan-600 hover:from-sky-600 hover:to-cyan-700 text-white text-xs py-1.5 px-3"
+                      className="flex-1 sm:flex-initial justify-center bg-gradient-to-r from-sky-500 to-cyan-600 hover:from-sky-600 hover:to-cyan-700 text-white text-xs sm:text-sm py-2 px-3 flex items-center"
                       disabled={loading}
                     >
                       Set Busy
                     </StyledButton>
                   )}
                   {(event.status === 'BUSY' || event.status === 'SWAPPABLE') && (
-                    <>
+                    <div className="flex gap-2">
                       <StyledButton
                         onClick={() => handleEdit(event)}
                         aria-label={`Edit ${event.title}`}
-                        className="bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs py-1.5 px-2.5 shadow-none flex items-center"
+                        className="bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs sm:text-sm py-2 px-3 shadow-none flex items-center"
                         disabled={loading}
                       >
                         <PencilSquareIcon className="h-4 w-4 mr-1" />
@@ -222,15 +224,15 @@ const MyCalendarView: React.FC = () => {
                       <StyledButton
                         onClick={() => handleDelete(event)}
                         aria-label={`Delete ${event.title}`}
-                        className="bg-rose-50 hover:bg-rose-500 text-rose-600 hover:text-white border border-rose-200 hover:border-rose-500 text-xs py-1.5 px-2.5 shadow-none"
+                        className="min-w-[44px] flex items-center justify-center bg-rose-50 hover:bg-rose-500 text-rose-600 hover:text-white border border-rose-200 hover:border-rose-500 text-xs py-2 px-3 shadow-none"
                         disabled={loading}
                       >
                         <TrashIcon className="h-4 w-4" />
                       </StyledButton>
-                    </>
+                    </div>
                   )}
                   {event.status === 'SWAP_PENDING' && (
-                    <span className="text-xs font-bold px-3 py-1.5 text-amber-800 bg-amber-100 border border-amber-200 rounded-xl">
+                    <span className="w-full sm:w-auto text-center text-xs font-bold px-3 py-2 text-amber-800 bg-amber-100 border border-amber-200 rounded-xl">
                       Locked in Pending Swap
                     </span>
                   )}
