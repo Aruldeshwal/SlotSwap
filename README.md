@@ -1,81 +1,101 @@
 # SlotSwapper: Peer-to-Peer Time Slot Exchange Application
 
-SlotSwapper is a comprehensive full-stack solution to a technical challenge, built using the **MERN stack (MongoDB, Express, React, Node)** with **TypeScript**. Its purpose is to facilitate a peer-to-peer system where users can mark their calendar slots as "swappable" and securely exchange them via an **atomic transaction**.
+SlotSwapper is a full-stack peer-to-peer calendar scheduling application built with the **MERN stack (MongoDB, Express, React, Node.js)** and **TypeScript**. Users manage their personal calendar slots, mark busy slots as **Swappable**, browse the marketplace, and trade slots atomically with real-time updates.
 
 ---
 
-## 💻 Application Overview and Architecture
+## Application Overview & Architecture
 
-The application is engineered for **transactional integrity** and real-time interaction, structured into three architectural tiers orchestrated by Docker Compose.
+### Core Features
 
-### Core Feature: The Atomic Swap
-
-The central business logic involves exchanging the ownership (`owner` ID) between two different Event documents. This critical transaction is guaranteed to be **atomic** by wrapping the process in a **Mongoose Session Transaction**. This ensures the data either fully commits (ownership swapped) or fully reverts, maintaining **data consistency**.
-
-### Feature Highlights
-
-* **Real-time Interaction:** Integrated **Socket.IO** enables instant UI updates. Users receive immediate notifications and calendar refreshes when a swap request is sent or finalized.
-* **Containerization (Bonus):** The entire application stack (Frontend, Backend, Database) is configured with **Docker** for guaranteed reliability and seamless, single-command setup.
-* **Flexible Exchange (Design Choice):** The system permits the swap of slots with **unequal durations or times**, optimizing the utility and flexibility of the marketplace.
+* **Atomic Slot Swaps:** Swap requests lock both involved slots (`SWAP_PENDING`) and execute owner exchanges inside Mongoose transactions (with automatic fallback to atomic conditional updates on standalone MongoDB instances).
+* **Overlap & Integrity Protection:** Creating, updating, or accepting swaps prevents overlapping `startTime`–`endTime` intervals on a user's calendar, blocks edits/deletes on pending slots, and supports cancelling outgoing requests to unlock slots.
+* **Real-Time Notifications:** JWT-authenticated **Socket.IO** rooms deliver instant `newSwapRequest`, `swapAccepted`, `swapRejected`, and `swapCancelled` updates across connected clients.
+* **Responsive, Bright UI:** Built with React, Vite, and Tailwind CSS featuring a sunlit pastel palette, high-contrast status badges, and a mobile bottom navigation bar.
+* **Containerized Stack:** Orchestrated with **Docker Compose** and **Nginx** (proxying `/api/` and `/socket.io/` WebSockets to the backend).
 
 ---
 
-## ⚙️ Technology Stack Breakdown
+## Technology Stack
 
-| Layer | Technology | Key Libraries / Frameworks | Purpose |
+| Layer | Technology | Key Libraries / Tools | Purpose |
 | :--- | :--- | :--- | :--- |
-| **Frontend (Client)** | **React (Vite/TSX)** | Context API, Tailwind CSS, Socket.IO Client | Component-based UI, centralized state management, responsive styling, and real-time data handling. |
-| **Backend (API)** | **Node.js / Express** | TypeScript, JWT, Socket.IO, Mongoose Transactions | Handles routing, authorization, and exposes RESTful API endpoints for transactional logic. |
-| **Database** | **MongoDB** | **Mongoose** | Document-based data persistence. Handles schema validation and atomic multi-document transactions. |
-| **Architecture** | **Docker Compose** | Docker, Nginx | Orchestrates and networks the three services, simplifying deployment and ensuring service discovery. |
+| **Frontend** | React + TypeScript | Vite, Tailwind CSS, Axios, Socket.IO Client | Responsive UI, state management, and real-time updates |
+| **Backend** | Node.js + Express | TypeScript, Mongoose, JWT, Socket.IO, bcryptjs | REST API, auth middleware, transactional swap logic, WebSockets |
+| **Database** | MongoDB | Mongoose | Persistence, schema validation, transactions |
+| **Infra** | Docker Compose | Docker, Nginx | Multi-container build, static hosting, API & WebSocket proxy |
 
 ---
 
-## 🚀 Getting Started (Local Setup)
+## Getting Started
 
-The recommended way to run this project is using **Docker Compose**.
+### Option 1: Docker Compose (Recommended)
 
-### Prerequisites
-
-1.  **Docker:** Must be installed and running (Docker Desktop).
-2.  **Node.js/npm:** Required only for running the initial data seeding script.
-
-### 1. **Initial Setup and Execution**
-
-1.  **Backend Environment:** In the project root (`SlotSwapper/`), ensure you have a `.env` file containing your secret key:
-    ```
-    JWT_SECRET=your_highly_confidential_and_exceedingly_complex_jwt_signing_key
-    ```
-2.  **Build and Run Services:** From the project root, execute:
-    ```bash
-    docker-compose up --build -d
-    ```
-
-### 2. **Seed Initial Data**
-
-To populate the database with necessary test users and initial assets:
-
-1.  **Execute Seeder:** From the **`backend`** directory, run the seeder script:
-    ```bash
-    npm run seed
-    ```
-    *This creates **Alice (alice@example.com)** and **Bob (bob@example.com)** with the password `password123` and pre-populates their calendars.*
-
-### 3. **Access Application**
-
-Access the fully running application via your browser at `http://localhost:5173`.
+1. **Create a root `.env` file** in `slot-swapper/` (optional, defaults are provided for local dev):
+   ```env
+   JWT_SECRET=replace-with-a-strong-random-secret
+   ```
+2. **Build and start all services** from the project root:
+   ```bash
+   docker compose up --build -d
+   ```
+3. **Seed sample users and events** inside the running backend container:
+   ```bash
+   docker compose exec backend npm run seed:prod
+   ```
+4. **Open the app:** Visit `http://localhost:5173`.
 
 ---
 
-## 🛠️ API Endpoints Summary
+### Option 2: Run Backend & Frontend Locally
 
-All protected endpoints require a JWT passed via the `Authorization: Bearer <token>` header.
+#### Backend (`backend/`)
+1. Copy `backend/.env.example` to `backend/.env` and set your values:
+   ```env
+   PORT=5000
+   MONGO_URI=mongodb://localhost:27017/slotswapper
+   JWT_SECRET=replace-with-a-strong-random-secret
+   CORS_ORIGIN=http://localhost:5173,http://localhost
+   ```
+2. Install dependencies, seed sample data, and start the dev server:
+   ```bash
+   cd backend
+   npm install
+   npm run seed
+   npm run dev
+   ```
 
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| **POST** | `/api/auth/register` | User registration. |
-| **POST** | `/api/auth/login` | Authenticate and return JWT. |
-| **GET** | `/api/events` | Retrieve the logged-in user's calendar events. |
-| **GET** | `/api/swappable-slots` | **Marketplace:** Get all swappable slots from *other* users. |
-| **POST** | `/api/swap-request` | Initiates swap request, locking both slots. |
-| **POST** | `/api/swap-response/:id`| **Finalizes Swap:** Accept/Reject transaction. |
+#### Frontend (`frontend/`)
+1. Configure `frontend/.env.local` (ensure `VITE_API_BASE_URL` ends with `/api`, as Vite bakes `VITE_*` variables in at build time):
+   ```env
+   VITE_API_BASE_URL=http://localhost:5000/api
+   ```
+2. Install dependencies and start the dev server:
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+
+> **Seed Accounts:** `npm run seed` / `npm run seed:prod` resets the database and creates **Alice** (`alice@example.com`) and **Bob** (`bob@example.com`), both with password `password123`.
+
+---
+
+## API Endpoints Summary
+
+All protected routes require `Authorization: Bearer <token>`.
+
+| Method | Endpoint | Access | Description |
+| :--- | :--- | :--- | :--- |
+| **POST** | `/api/auth/register` | Public | Register a new user and return JWT (`minLength: 6` password). |
+| **POST** | `/api/auth/login` | Public | Authenticate user and return JWT. |
+| **GET** | `/api/events` | Private | Get all calendar events for the logged-in user. |
+| **POST** | `/api/events` | Private | Create a calendar event (validates dates and overlaps). |
+| **PUT** | `/api/events/:id` | Private | Update an event's title, times, or status (`BUSY` / `SWAPPABLE`). |
+| **DELETE** | `/api/events/:id` | Private | Delete an event (blocked while `SWAP_PENDING`). |
+| **GET** | `/api/swappable-slots` | Private | List `SWAPPABLE` slots owned by other users. |
+| **POST** | `/api/swap-request` | Private | Request a swap and lock both slots as `SWAP_PENDING`. |
+| **POST** | `/api/swap-response/:requestId` | Private | Accept (`{ accepted: true }`) or reject (`{ accepted: false }`) a swap. |
+| **POST / DELETE** | `/api/swap-request/:requestId/cancel` or `/api/swap-request/:requestId` | Private | Cancel a pending outgoing swap request and unlock both slots. |
+| **GET** | `/api/swap-requests/incoming` | Private | Get pending incoming swap offers. |
+| **GET** | `/api/swap-requests/outgoing` | Private | Get outgoing swap request history. |
