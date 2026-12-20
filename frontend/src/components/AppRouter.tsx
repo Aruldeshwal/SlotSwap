@@ -1,7 +1,7 @@
 // frontend/src/components/AppRouter.tsx
 
 import React, { useState } from 'react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import AuthForm from '../pages/AuthForm';
 import Dashboard from '../pages/Dashboard'; // Will create this next
 

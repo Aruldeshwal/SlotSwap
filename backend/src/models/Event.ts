@@ -5,7 +5,6 @@ export enum EventStatus {
   BUSY = 'BUSY',
   SWAPPABLE = 'SWAPPABLE',
   SWAP_PENDING = 'SWAP_PENDING',
-  SWAP_ACCEPTED = 'SWAP_ACCEPTED', // Optional, for historical context
 }
 
 // TypeScript Interface

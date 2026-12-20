@@ -14,9 +14,9 @@ export interface IUser extends Document {
 }
 
 const UserSchema = new Schema<IUser>({
-  name: { type: String, required: true },
-  email: { type: String, required: true, unique: true },
-  password: { type: String, required: true },
+  name: { type: String, required: true, trim: true },
+  email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+  password: { type: String, required: true, select: false },
 }, { timestamps: true });
 
 // --- Mongoose Middleware (Pre-save Hook) for Hashing ---
@@ -38,8 +38,12 @@ UserSchema.methods.matchPassword = async function (enteredPassword: string) {
 
 // --- Instance Method to Generate JWT ---
 UserSchema.methods.generateAuthToken = function (): string {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    throw new Error('JWT_SECRET environment variable is not configured.');
+  }
   // Use 'this._id' (Types.ObjectId) and cast to string for JWT payload
-  return jwt.sign({ id: this._id.toString() }, process.env.JWT_SECRET as string, {
+  return jwt.sign({ id: this._id.toString() }, secret, {
     expiresIn: '1d', // Token Expiration for security and session management
   });
 };

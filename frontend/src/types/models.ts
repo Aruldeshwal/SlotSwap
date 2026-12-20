@@ -1,7 +1,5 @@
-// frontend/src/types/models.ts
-
 // Define the Status ENUM equivalent in TypeScript
-export type EventStatus = 'BUSY' | 'SWAPPABLE' | 'SWAP_PENDING' | 'SWAP_ACCEPTED';
+export type EventStatus = 'BUSY' | 'SWAPPABLE' | 'SWAP_PENDING';
 export type SwapStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'CANCELLED';
 
 export interface User {
@@ -22,10 +20,10 @@ export interface Event {
 
 export interface SwapRequest {
   _id: string;
-  requester: string | User;
-  recipient: string | User;
-  offeredSlot: Event;
-  desiredSlot: Event;
+  requester: string | User | null;
+  recipient: string | User | null;
+  offeredSlot: Event | null;
+  desiredSlot: Event | null;
   status: SwapStatus;
   createdAt: string;
 }

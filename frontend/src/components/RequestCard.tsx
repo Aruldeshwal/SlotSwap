@@ -1,107 +1,194 @@
-// frontend/src/components/RequestCard.tsx
-
 import React, { useState } from 'react';
 import axios from 'axios';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import type { SwapRequest, User } from '../types/models';
-import { StyledButton, LoadingSpinner, getStatusBadge, formatDate, MessageModal } from './Utils';
-import { CheckIcon, XMarkIcon } from '@heroicons/react/24/solid';
+import { StyledButton, LoadingSpinner, StatusBadge, MessageModal } from './Utils';
+import { formatDate } from '../utils/date';
+import { CheckIcon, XMarkIcon, ArrowsRightLeftIcon } from '@heroicons/react/24/solid';
 
 interface RequestCardProps {
-    request: SwapRequest;
-    isIncoming: boolean; // True if the logged-in user is the recipient
+  request: SwapRequest;
+  isIncoming: boolean;
 }
 
+const getUserName = (party: string | User | null): string => {
+  if (!party) return 'Unknown User';
+  return typeof party === 'string' ? party : party.name || 'Unknown User';
+};
+
 const RequestCard: React.FC<RequestCardProps> = ({ request, isIncoming }) => {
-    const { api, setRefetchData } = useAuth();
-    const [loading, setLoading] = useState(false);
-    const [errorModal, setErrorModal] = useState<{ title: string, message: string } | null>(null);
-    
-    // Determine which slots and users to display based on whether it's incoming or outgoing
-    const primarySlot = isIncoming ? request.desiredSlot : request.offeredSlot; // My slot involved
-    const secondarySlot = isIncoming ? request.offeredSlot : request.desiredSlot; // Their slot involved
-    const counterParty = isIncoming ? (request.requester as User).name : (request.recipient as User).name;
+  const { api, setRefetchData } = useAuth();
+  const [loading, setLoading] = useState(false);
+  const [errorModal, setErrorModal] = useState<{ title: string; message: string } | null>(null);
 
-    // Handler for Accept or Reject action
-    const handleResponse = async (accepted: boolean) => {
-        if (!window.confirm(`Are you certain you wish to ${accepted ? 'ACCEPT' : 'REJECT'} this swap? This action updates both calendars.`)) return;
+  const primarySlot = isIncoming ? request.desiredSlot : request.offeredSlot;
+  const secondarySlot = isIncoming ? request.offeredSlot : request.desiredSlot;
+  const counterParty = isIncoming ? getUserName(request.requester) : getUserName(request.recipient);
 
-        setLoading(true);
-        try {
-            // POST /api/swap-response/:requestId
-            await api.post(`/swap-response/${request._id}`, { accepted });
-            
-            // Success: Trigger global refresh to update calendar, marketplace, and notification views
-            setRefetchData(prev => prev + 1); 
-        } catch (err) {
-            const message = axios.isAxiosError(err) && err.response ? 
-                (err.response.data.message || 'Swap response failed. Transaction aborted.') : 
-                'A network error occurred during the transaction process.';
-            setErrorModal({ title: "Transaction Aborted", message });
-        } finally {
-            setLoading(false);
-        }
-    };
+  const handleResponse = async (accepted: boolean) => {
+    if (
+      !window.confirm(
+        `Are you sure you want to ${accepted ? 'ACCEPT' : 'REJECT'} this swap? This action updates both calendars.`
+      )
+    ) {
+      return;
+    }
 
-    return (
-        <>
-            <div className="bg-white p-5 rounded-xl shadow-lg border-l-4 border-purple-500 transition hover:shadow-xl">
-                <div className="flex justify-between items-center mb-3 border-b pb-2">
-                    <h3 className="text-xl font-bold text-gray-800">
-                        {isIncoming ? 'Incoming Offer' : 'Outgoing Request'}
-                    </h3>
-                    {getStatusBadge(request.status)}
-                </div>
-                
-                <p className="text-sm text-gray-600 mb-3 font-medium">
-                    {isIncoming ? 
-                        `Offered by: ${counterParty}` :
-                        `Awaiting response from: ${counterParty}`}
-                </p>
+    setLoading(true);
+    try {
+      await api.post(`/swap-response/${request._id}`, { accepted });
+      setRefetchData((prev) => prev + 1);
+    } catch (err) {
+      const message =
+        axios.isAxiosError(err) && err.response
+          ? err.response.data.message || 'Swap response failed. Transaction aborted.'
+          : 'A network error occurred during the transaction process.';
+      setErrorModal({ title: 'Transaction Aborted', message });
+    } finally {
+      setLoading(false);
+    }
+  };
 
-                <div className='grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm'>
-                    <div className='bg-gray-50 p-3 rounded-lg border'>
-                        <p className='font-semibold text-gray-700'>My Slot (Involved):</p>
-                        <p className='truncate font-medium'>{primarySlot.title}</p>
-                        <p className='text-xs text-gray-500'>{formatDate(primarySlot.startTime)}</p>
-                    </div>
-                    <div className='bg-indigo-50 p-3 rounded-lg border border-indigo-200'>
-                        <p className='font-semibold text-indigo-700'>Counterparty Slot:</p>
-                        <p className='truncate font-medium'>{secondarySlot.title}</p>
-                        <p className='text-xs text-gray-500'>{formatDate(secondarySlot.startTime)}</p>
-                    </div>
-                </div>
+  const handleCancel = async () => {
+    if (!window.confirm('Cancel this pending swap request and unlock your slot?')) {
+      return;
+    }
 
-                {/* Action buttons appear only for PENDING INCOMING requests */}
-                {isIncoming && request.status === 'PENDING' && (
-                    <div className="mt-4 pt-4 border-t flex justify-end space-x-2">
-                        <StyledButton 
-                            onClick={() => handleResponse(true)}
-                            className="bg-green-600 hover:bg-green-700 text-white text-sm py-1 px-3 flex items-center"
-                            disabled={loading}
-                        >
-                            {loading ? <LoadingSpinner /> : <><CheckIcon className='h-4 w-4 mr-1' /> Accept</>}
-                        </StyledButton>
-                        <StyledButton 
-                            onClick={() => handleResponse(false)}
-                            className="bg-red-600 hover:bg-red-700 text-white text-sm py-1 px-3 flex items-center"
-                            disabled={loading}
-                        >
-                            <XMarkIcon className='h-4 w-4 mr-1' /> Reject
-                        </StyledButton>
-                    </div>
-                )}
+    setLoading(true);
+    try {
+      await api.post(`/swap-request/${request._id}/cancel`);
+      setRefetchData((prev) => prev + 1);
+    } catch (err) {
+      const message =
+        axios.isAxiosError(err) && err.response
+          ? err.response.data.message || 'Failed to cancel swap request.'
+          : 'A network error occurred while cancelling the request.';
+      setErrorModal({ title: 'Cancellation Failed', message });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <>
+      <div
+        className={`bg-white rounded-2xl shadow-md hover:shadow-lg transition-all duration-200 overflow-hidden border ${
+          isIncoming ? 'border-orange-200' : 'border-sky-200'
+        }`}
+      >
+        <div
+          className={`h-1.5 w-full ${
+            isIncoming
+              ? 'bg-gradient-to-r from-orange-500 to-rose-500'
+              : 'bg-gradient-to-r from-sky-500 to-teal-500'
+          }`}
+        />
+        <div className="p-5">
+          <div className="flex justify-between items-center mb-3 pb-3 border-b border-slate-100">
+            <div className="flex items-center gap-2">
+              <span
+                className={`p-1.5 rounded-lg ${
+                  isIncoming ? 'bg-orange-100 text-orange-600' : 'bg-sky-100 text-sky-600'
+                }`}
+              >
+                <ArrowsRightLeftIcon className="h-4 w-4" />
+              </span>
+              <h3 className="text-lg font-bold text-slate-900">
+                {isIncoming ? 'Incoming Offer' : 'Outgoing Request'}
+              </h3>
             </div>
-            {errorModal && (
-                <MessageModal 
-                    title={errorModal.title} 
-                    message={errorModal.message} 
-                    onClose={() => setErrorModal(null)}
-                    isError={true}
-                />
+            <StatusBadge status={request.status} />
+          </div>
+
+          <p className="text-sm text-slate-600 mb-4 font-medium">
+            {isIncoming ? (
+              <>
+                Offered by <span className="font-bold text-orange-700">{counterParty}</span>
+              </>
+            ) : (
+              <>
+                Requested from <span className="font-bold text-sky-700">{counterParty}</span>
+              </>
             )}
-        </>
-    );
+          </p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+            <div className="bg-sky-50/80 p-3.5 rounded-xl border border-sky-200">
+              <p className="text-xs font-bold uppercase tracking-wider text-sky-700 mb-1">Your Slot</p>
+              <p className="truncate font-bold text-slate-900">
+                {primarySlot ? primarySlot.title : 'Slot deleted'}
+              </p>
+              <p className="text-xs text-slate-600 mt-1">
+                {primarySlot ? formatDate(primarySlot.startTime) : 'Unavailable'}
+              </p>
+            </div>
+            <div className="bg-amber-50/80 p-3.5 rounded-xl border border-amber-200">
+              <p className="text-xs font-bold uppercase tracking-wider text-orange-700 mb-1">
+                Their Slot
+              </p>
+              <p className="truncate font-bold text-slate-900">
+                {secondarySlot ? secondarySlot.title : 'Slot deleted'}
+              </p>
+              <p className="text-xs text-slate-600 mt-1">
+                {secondarySlot ? formatDate(secondarySlot.startTime) : 'Unavailable'}
+              </p>
+            </div>
+          </div>
+
+          {isIncoming && request.status === 'PENDING' && (
+            <div className="mt-4 pt-4 border-t border-slate-100 flex justify-end space-x-2">
+              <StyledButton
+                onClick={() => handleResponse(true)}
+                className="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white text-sm py-1.5 px-3.5 flex items-center"
+                disabled={loading}
+              >
+                {loading ? (
+                  <LoadingSpinner />
+                ) : (
+                  <>
+                    <CheckIcon className="h-4 w-4 mr-1" /> Accept Swap
+                  </>
+                )}
+              </StyledButton>
+              <StyledButton
+                onClick={() => handleResponse(false)}
+                className="bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 text-white text-sm py-1.5 px-3.5 flex items-center"
+                disabled={loading}
+              >
+                <XMarkIcon className="h-4 w-4 mr-1" /> Reject
+              </StyledButton>
+            </div>
+          )}
+
+          {!isIncoming && request.status === 'PENDING' && (
+            <div className="mt-4 pt-4 border-t border-slate-100 flex justify-end">
+              <StyledButton
+                onClick={handleCancel}
+                className="bg-orange-50 hover:bg-rose-500 text-orange-700 hover:text-white border border-orange-200 hover:border-rose-500 text-sm py-1.5 px-3.5 flex items-center shadow-none"
+                disabled={loading}
+              >
+                {loading ? (
+                  <LoadingSpinner />
+                ) : (
+                  <>
+                    <XMarkIcon className="h-4 w-4 mr-1" /> Cancel Request
+                  </>
+                )}
+              </StyledButton>
+            </div>
+          )}
+        </div>
+      </div>
+      {errorModal && (
+        <MessageModal
+          title={errorModal.title}
+          message={errorModal.message}
+          onClose={() => setErrorModal(null)}
+          isError={true}
+        />
+      )}
+    </>
+  );
 };
 
 export default RequestCard;

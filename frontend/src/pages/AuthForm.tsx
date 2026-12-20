@@ -1,11 +1,9 @@
-// frontend/src/pages/AuthForm.tsx
-
 import React, { useState } from 'react';
 import axios from 'axios';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import type { User } from '../types/models';
 import { StyledButton, LoadingSpinner } from '../components/Utils';
-import { LockClosedIcon } from '@heroicons/react/24/solid';
+import { ArrowsRightLeftIcon, SparklesIcon } from '@heroicons/react/24/solid';
 
 interface AuthFormProps {
   isRegistering: boolean;
@@ -24,91 +22,130 @@ const AuthForm: React.FC<AuthFormProps> = ({ isRegistering, setIsRegistering }) 
     e.preventDefault();
     setLoading(true);
     setError(null);
-    
+
     const endpoint = isRegistering ? '/auth/register' : '/auth/login';
     const payload = isRegistering ? { name, email, password } : { email, password };
 
     try {
       const response = await api.post(endpoint, payload);
-      
       const { token, ...userData } = response.data;
-      login(token, userData as User); // Calls the login function from AuthContext
+      login(token, userData as User);
     } catch (err) {
-      const errorMessage = axios.isAxiosError(err) && err.response ? 
-        (err.response.data.message || `Authentication failed: ${err.response.status}`) : 
-        'A network or server error occurred.';
+      const errorMessage =
+        axios.isAxiosError(err) && err.response
+          ? err.response.data.message || `Authentication failed: ${err.response.status}`
+          : 'A network or server error occurred.';
       setError(errorMessage);
     } finally {
       setLoading(false);
     }
   };
 
+  const handleToggleMode = () => {
+    setError(null);
+    setIsRegistering((prev) => !prev);
+  };
+
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 p-4">
-      <div className="max-w-md w-full bg-white p-8 rounded-xl shadow-2xl border border-indigo-100">
-        <div className="flex justify-center mb-6">
-            <LockClosedIcon className="h-10 w-10 text-indigo-600" />
-        </div>
-        <h2 className="text-3xl font-extrabold text-gray-900 text-center mb-6">
-          {isRegistering ? 'Sign Up' : 'Log In'} to SlotSwapper
-        </h2>
-        <form onSubmit={handleSubmit} className="space-y-6">
-          {isRegistering && (
+    <div className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-sky-100 via-amber-50 to-teal-100 p-4">
+      <div className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-teal-300/35 blur-3xl" />
+      <div className="pointer-events-none absolute top-1/3 -right-24 h-80 w-80 rounded-full bg-orange-300/35 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-24 left-1/3 h-80 w-80 rounded-full bg-sky-300/35 blur-3xl" />
+
+      <div className="relative z-10 max-w-md w-full bg-white/95 backdrop-blur-md rounded-3xl shadow-xl border border-sky-200/80 overflow-hidden">
+        <div className="h-2.5 bg-gradient-to-r from-teal-500 via-sky-500 via-amber-400 to-orange-500" />
+
+        <div className="p-8">
+          <div className="flex flex-col items-center mb-6">
+            <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-teal-500 to-sky-500 text-white flex items-center justify-center shadow-lg mb-3">
+              <ArrowsRightLeftIcon className="h-7 w-7" />
+            </div>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-orange-700 border border-amber-200 mb-3">
+              <SparklesIcon className="h-3.5 w-3.5 text-orange-500" />
+              Peer-to-Peer Schedule Exchange
+            </span>
+            <h1 className="text-3xl font-extrabold text-slate-900 text-center">
+              {isRegistering ? 'Join SlotSwapper' : 'Welcome Back'}
+            </h1>
+            <p className="text-sm text-slate-600 mt-1 text-center">
+              {isRegistering
+                ? 'Create an account to trade calendar slots effortlessly'
+                : 'Sign in to manage your slots and live swap offers'}
+            </p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {isRegistering && (
+              <div>
+                <label htmlFor="name" className="block text-sm font-semibold text-slate-700 mb-1">
+                  Full Name
+                </label>
+                <input
+                  id="name"
+                  type="text"
+                  required
+                  placeholder="Alice Johnson"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="block w-full px-3.5 py-2.5 bg-sky-50/60 border border-sky-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                />
+              </div>
+            )}
             <div>
-              <label htmlFor="name" className="block text-sm font-medium text-gray-700">Name</label>
+              <label htmlFor="email" className="block text-sm font-semibold text-slate-700 mb-1">
+                Email Address
+              </label>
               <input
-                id="name"
-                type="text"
+                id="email"
+                type="email"
                 required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="block w-full px-3.5 py-2.5 bg-sky-50/60 border border-sky-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
               />
             </div>
-          )}
-          <div>
-            <label htmlFor="email" className="block text-sm font-medium text-gray-700">Email Address</label>
-            <input
-              id="email"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
-            />
-          </div>
-          <div>
-            <label htmlFor="password" className="block text-sm font-medium text-gray-700">Password</label>
-            <input
-              id="password"
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
-            />
-          </div>
-          
-          {error && <p className="text-sm text-red-600 font-medium bg-red-50 p-3 rounded-lg border border-red-200">{error}</p>}
+            <div>
+              <label htmlFor="password" className="block text-sm font-semibold text-slate-700 mb-1">
+                Password
+              </label>
+              <input
+                id="password"
+                type="password"
+                required
+                minLength={isRegistering ? 6 : undefined}
+                placeholder={isRegistering ? 'At least 6 characters' : 'Enter your password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="block w-full px-3.5 py-2.5 bg-sky-50/60 border border-sky-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+              />
+            </div>
 
-          <StyledButton
-            type="submit"
-            disabled={loading}
-            className="w-full bg-indigo-600 hover:bg-indigo-700 text-white flex justify-center items-center"
-          >
-            {loading ? <LoadingSpinner /> : (isRegistering ? 'Sign Up' : 'Log In')}
-          </StyledButton>
-        </form>
-      </div>
+            {error && (
+              <p className="text-sm text-rose-700 font-semibold bg-rose-50 p-3 rounded-xl border border-rose-200">
+                {error}
+              </p>
+            )}
 
-      {/* Toggle Button */}
-      <div className='text-center mt-4'>
-            <StyledButton 
-                onClick={() => setIsRegistering(prev => !prev)}
-                className='bg-transparent text-indigo-600 hover:text-indigo-800 shadow-none text-sm'
+            <StyledButton
+              type="submit"
+              disabled={loading}
+              className="w-full py-3 bg-gradient-to-r from-teal-500 via-cyan-500 to-sky-500 hover:from-teal-600 hover:via-cyan-600 hover:to-sky-600 text-white flex justify-center items-center text-base"
             >
-                {isRegistering ? 'Already have an account? Log In' : 'Need an account? Sign Up'}
+              {loading ? <LoadingSpinner /> : isRegistering ? 'Create Account' : 'Sign In'}
             </StyledButton>
+          </form>
+
+          <div className="mt-6 pt-5 border-t border-slate-100 text-center">
+            <button
+              type="button"
+              onClick={handleToggleMode}
+              className="text-sm font-bold text-orange-600 hover:text-orange-700 transition cursor-pointer"
+            >
+              {isRegistering ? 'Already have an account? Sign In' : 'New to SlotSwapper? Create an account'}
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );

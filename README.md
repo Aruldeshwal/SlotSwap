@@ -59,11 +59,11 @@ To populate the database with necessary test users and initial assets:
     ```bash
     npm run seed
     ```
-    *This creates **Alice (alice@test.com)** and **Bob (bob@test.com)** with the password `password123` and pre-populates their calendars.*
+    *This creates **Alice (alice@example.com)** and **Bob (bob@example.com)** with the password `password123` and pre-populates their calendars.*
 
 ### 3. **Access Application**
 
-Access the fully running application via your browser: 
+Access the fully running application via your browser at `http://localhost:5173`.
 
 ---
 

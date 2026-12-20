@@ -1,85 +1,113 @@
-// frontend/src/components/Utils.tsx
-
 import React from 'react';
 import { BellIcon, ExclamationTriangleIcon } from '@heroicons/react/24/solid';
 
-// Styled Button
-export const StyledButton: React.FC<React.ButtonHTMLAttributes<HTMLButtonElement>> = (props) => (
+export const StyledButton: React.FC<React.ButtonHTMLAttributes<HTMLButtonElement>> = ({
+  className = '',
+  ...props
+}) => (
   <button
     {...props}
-    className={`px-4 py-2 rounded-lg font-semibold transition duration-150 shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${props.className || 'bg-indigo-600 text-white hover:bg-indigo-700'}`}
+    className={`px-4 py-2 rounded-xl font-semibold transition-all duration-200 shadow-sm hover:shadow-md active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-teal-500 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${
+      className || 'bg-gradient-to-r from-teal-500 to-cyan-600 text-white hover:from-teal-600 hover:to-cyan-700'
+    }`}
   />
 );
 
-// Loading Spinner
 export const LoadingSpinner: React.FC = () => (
-  <div className="flex justify-center items-center p-0.5">
-    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white-500"></div>
-    <p className="ml-2 text-white font-medium text-sm">Loading...</p>
+  <div className="flex justify-center items-center p-1 text-current" role="status" aria-live="polite">
+    <div className="animate-spin rounded-full h-5 w-5 border-2 border-current border-t-transparent" />
+    <span className="ml-2 font-semibold text-sm">Loading...</span>
   </div>
 );
 
-// Message Modal
-export const MessageModal: React.FC<{ message: string; title: string; onClose: () => void; isError?: boolean }> = ({ message, title, onClose, isError = false }) => (
-  <div className="fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center z-50 p-4 backdrop-blur-sm">
-    <div className="bg-white p-6 rounded-xl shadow-2xl max-w-sm w-full transform transition duration-300 scale-100 border-t-4" style={{ borderColor: isError ? '#ef4444' : '#4f46e5' }}>
-      <div className="flex items-center mb-4">
-        {isError 
-            ? <ExclamationTriangleIcon className="h-6 w-6 text-red-500 mr-3" />
-            : <BellIcon className="h-6 w-6 text-indigo-600 mr-3" />}
-        <h3 className="text-xl font-bold" style={{ color: isError ? '#ef4444' : '#1f2937' }}>{title}</h3>
+export const MessageModal: React.FC<{
+  message: string;
+  title: string;
+  onClose: () => void;
+  isError?: boolean;
+}> = ({ message, title, onClose, isError = false }) => (
+  <div className="fixed inset-0 bg-sky-950/35 flex justify-center items-center z-50 p-4 backdrop-blur-sm">
+    <div
+      className={`bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden border ${
+        isError ? 'border-rose-200' : 'border-teal-200'
+      }`}
+      role="dialog"
+      aria-modal="true"
+    >
+      <div
+        className={`h-2 w-full ${
+          isError
+            ? 'bg-gradient-to-r from-rose-500 to-orange-500'
+            : 'bg-gradient-to-r from-teal-500 via-cyan-500 to-sky-500'
+        }`}
+      />
+      <div className="p-6">
+        <div className="flex items-center mb-3">
+          <div
+            className={`p-2 rounded-xl mr-3 ${
+              isError ? 'bg-rose-100 text-rose-600' : 'bg-teal-100 text-teal-600'
+            }`}
+          >
+            {isError ? (
+              <ExclamationTriangleIcon className="h-6 w-6" />
+            ) : (
+              <BellIcon className="h-6 w-6" />
+            )}
+          </div>
+          <h3 className={`text-xl font-bold ${isError ? 'text-rose-700' : 'text-slate-900'}`}>{title}</h3>
+        </div>
+        <p className="text-slate-600 mb-6 leading-relaxed">{message}</p>
+        <StyledButton
+          onClick={onClose}
+          className={`w-full py-2.5 ${
+            isError
+              ? 'bg-gradient-to-r from-rose-500 to-orange-500 text-white hover:from-rose-600 hover:to-orange-600'
+              : 'bg-gradient-to-r from-teal-500 to-sky-600 text-white hover:from-teal-600 hover:to-sky-700'
+          }`}
+        >
+          Dismiss
+        </StyledButton>
       </div>
-      <p className="text-gray-700 mb-6">{message}</p>
-      <StyledButton
-        onClick={onClose}
-        className={`w-full py-2 rounded-lg font-semibold transition duration-150 ${isError ? 'bg-red-500 text-white hover:bg-red-600' : 'bg-indigo-600 text-white hover:bg-indigo-700'}`}
-      >
-        Dismiss
-      </StyledButton>
     </div>
   </div>
 );
 
-// Date Formatter (Exported for use everywhere)
-export const formatDate = (dateString: string) => {
-  return new Date(dateString).toLocaleTimeString('en-US', {
-    hour: '2-digit',
-    minute: '2-digit',
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric'
-  });
-};
-
-// Status Badge (Exported for use everywhere)
-export const getStatusBadge = (status: string) => {
-  let colorClass;
-  let label;
+export const StatusBadge: React.FC<{ status: string }> = ({ status }) => {
+  let colorClass: string;
+  let label: string;
   switch (status) {
     case 'SWAPPABLE':
-      colorClass = 'bg-green-100 text-green-700 border-green-300';
+      colorClass = 'bg-emerald-100 text-emerald-800 border-emerald-300';
       label = 'Swappable';
       break;
     case 'BUSY':
-      colorClass = 'bg-gray-100 text-gray-700 border-gray-300';
+      colorClass = 'bg-sky-100 text-sky-800 border-sky-300';
       label = 'Busy';
       break;
     case 'SWAP_PENDING':
     case 'PENDING':
-      colorClass = 'bg-yellow-100 text-yellow-700 border-yellow-300 animate-pulse';
+      colorClass = 'bg-amber-100 text-amber-800 border-amber-300 animate-pulse';
       label = 'Pending';
       break;
     case 'ACCEPTED':
-      colorClass = 'bg-indigo-100 text-indigo-700 border-indigo-300';
+      colorClass = 'bg-teal-100 text-teal-800 border-teal-300';
       label = 'Accepted';
       break;
     case 'REJECTED':
-      colorClass = 'bg-red-100 text-red-700 border-red-300';
+      colorClass = 'bg-rose-100 text-rose-800 border-rose-300';
       label = 'Rejected';
       break;
+    case 'CANCELLED':
+      colorClass = 'bg-orange-100 text-orange-800 border-orange-300';
+      label = 'Cancelled';
+      break;
     default:
-      colorClass = 'bg-blue-100 text-blue-700 border-blue-300';
+      colorClass = 'bg-cyan-100 text-cyan-800 border-cyan-300';
       label = 'Unknown';
   }
-  return <span className={`text-xs font-medium px-2 py-0.5 rounded-full border ${colorClass}`}>{label}</span>;
+  return (
+    <span className={`text-xs font-bold px-2.5 py-1 rounded-full border whitespace-nowrap ${colorClass}`}>
+      {label}
+    </span>
+  );
 };

@@ -1,39 +1,39 @@
-// backend/src/routes/swapRoutes.ts (RECTIFIED)
-
-import { Router, Response } from 'express'; // Import Response from express
+import { Router, Response } from 'express';
 import { Server as SocketIOServer } from 'socket.io';
-import { protect, AuthRequest } from '../middleware/auth'; // Import AuthRequest
-import { 
-  getSwappableSlots, 
-  createSwapRequest, 
+import { protect, AuthRequest } from '../middleware/auth';
+import {
+  getSwappableSlots,
+  createSwapRequest,
   respondToSwapRequest,
+  cancelSwapRequest,
   getIncomingRequests,
-  getOutgoingRequests
+  getOutgoingRequests,
 } from '../controllers/swapController';
 
 // Export a function that returns the router
 export default (io: SocketIOServer) => {
-    const router = Router();
-    
-    // Pass io to controllers that need it for broadcasting
-    // FIX: Explicitly type 'req' as AuthRequest and 'res' as Response
-    const swapControllerWithIo = {
-        createSwapRequest: (req: AuthRequest, res: Response) => createSwapRequest(req, res, io),
-        respondToSwapRequest: (req: AuthRequest, res: Response) => respondToSwapRequest(req, res, io),
-    };
+  const router = Router();
 
-    router.use(protect);
+  const swapControllerWithIo = {
+    createSwapRequest: (req: AuthRequest, res: Response) => createSwapRequest(req, res, io),
+    respondToSwapRequest: (req: AuthRequest, res: Response) => respondToSwapRequest(req, res, io),
+    cancelSwapRequest: (req: AuthRequest, res: Response) => cancelSwapRequest(req, res, io),
+  };
 
-    // Marketplace route
-    router.get('/swappable-slots', getSwappableSlots);
+  router.use(protect);
 
-    // Request management - uses controller wrappers with io
-    router.post('/swap-request', swapControllerWithIo.createSwapRequest);
-    router.post('/swap-response/:requestId', swapControllerWithIo.respondToSwapRequest); 
+  // Marketplace route
+  router.get('/swappable-slots', getSwappableSlots);
 
-    // Dashboard/Notifications views (These don't need the 'io' wrapper as they only read data)
-    router.get('/swap-requests/incoming', getIncomingRequests);
-    router.get('/swap-requests/outgoing', getOutgoingRequests);
-    
-    return router;
+  // Request management
+  router.post('/swap-request', swapControllerWithIo.createSwapRequest);
+  router.post('/swap-response/:requestId', swapControllerWithIo.respondToSwapRequest);
+  router.post('/swap-request/:requestId/cancel', swapControllerWithIo.cancelSwapRequest);
+  router.delete('/swap-request/:requestId', swapControllerWithIo.cancelSwapRequest);
+
+  // Dashboard/Notifications views
+  router.get('/swap-requests/incoming', getIncomingRequests);
+  router.get('/swap-requests/outgoing', getOutgoingRequests);
+
+  return router;
 };
